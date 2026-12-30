@@ -2,6 +2,15 @@
 
 A URL shortening service built with FastAPI, PostgreSQL and Redis.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    C[Client] --> A[FastAPI app]
+    A -->|1. cache lookup, rate limit| R[(Redis)]
+    A -->|2. on cache miss, writes| P[(PostgreSQL: urls, clicks)]
+```
+
 ## Features
 - Shorten URLs to unique 6-character codes (collision-safe via `INSERT ... ON CONFLICT`)
 - HTTP 302 redirects, with Redis cache-aside caching (TTL aligned to link expiry)
