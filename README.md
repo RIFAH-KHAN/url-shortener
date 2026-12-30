@@ -37,4 +37,9 @@ Open `/docs` for the interactive API.
 | GET | `/stats/{code}` | Click statistics |
 
 ## Benchmarks
-Coming soon (load test with Locust).
+Locust, 50 concurrent users, 30 s, single 2-vCPU Codespace (app, Postgres, Redis on the same machine):
+
+| | p95 latency | Throughput |
+|---|---|---|
+| With Redis cache | 660 ms | ~80 req/s |
+| Without cache | 1300 ms | 46 req/s |
