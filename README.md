@@ -6,10 +6,11 @@ A URL shortening service built with FastAPI, PostgreSQL and Redis.
 
 ```mermaid
 flowchart TD
-    C[Client] --> A[FastAPI app]
-    A -->|1. cache lookup, rate limit| R[(Redis)]
-    A -->|2. on cache miss, writes| P[(PostgreSQL: urls, clicks)]
+    C["Client"] --> A["FastAPI app"]
+    A -->|"1. cache and rate limit"| R[("Redis")]
+    A -->|"2. on cache miss"| P[("PostgreSQL")]
 ```
+
 
 ## Features
 - Shorten URLs to unique 6-character codes (collision-safe via `INSERT ... ON CONFLICT`)
