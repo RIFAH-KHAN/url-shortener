@@ -37,9 +37,10 @@ Open `/docs` for the interactive API.
 | GET | `/stats/{code}` | Click statistics |
 
 ## Benchmarks
-Locust, 50 concurrent users, 30 s, single 2-vCPU Codespace (app, Postgres, Redis on the same machine):
+Locust, 50 concurrent users, 30 s, one 2-vCPU Codespace (app, Postgres and Redis on the same machine), 0 failures:
 
-| | p95 latency | Throughput |
+| Setup | p95 latency | Throughput |
 |---|---|---|
-| With Redis cache | 660 ms | ~80 req/s |
-| Without cache | 1300 ms | 46 req/s |
+| No cache, no pooling | 1300 ms | 46 req/s |
+| Redis cache | 660 ms | n/a |
+| Redis cache + connection pooling | 160 ms | 298 req/s |
