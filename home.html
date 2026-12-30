@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShortLink</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 60px auto; padding: 0 16px; }
+    input { width: 100%; padding: 10px; margin: 6px 0 14px; box-sizing: border-box; }
+    button { padding: 10px 22px; cursor: pointer; }
+    #result { margin-top: 22px; word-break: break-all; line-height: 1.8; }
+    .err { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h2>ShortLink</h2>
+  <label>Long URL</label>
+  <input id="url" placeholder="https://www.amazon.jobs">
+  <label>Expires in days (optional, 1 to 365)</label>
+  <input id="days" type="number" placeholder="leave empty for no expiry">
+  <button onclick="shorten()">Shorten</button>
+  <div id="result"></div>
+
+  <script>
+    function addLink(parent, label, href) {
+      const row = document.createElement("div");
+      row.append(label + " ");
+      const a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.textContent = href;
+      row.appendChild(a);
+      parent.appendChild(row);
+    }
+
+    async function shorten() {
+      const out = document.getElementById("result");
+      out.className = "";
+      out.textContent = "";
+      const body = { url: document.getElementById("url").value };
+      const days = document.getElementById("days").value;
+      if (days) body.expires_in_days = parseInt(days);
+
+      const res = await fetch("/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      if (res.status === 429) {
+        out.className = "err";
+        out.textContent = "Too many requests. Wait a few seconds and try again.";
+        return;
+      }
+      if (!res.ok) {
+        out.className = "err";
+        out.textContent = "Invalid URL or days value. The URL must start with http:// or https://";
+        return;
+      }
+      const data = await res.json();
+      addLink(out, "Short link:", window.location.origin + "/" + data.short_code);
+      addLink(out, "Stats:", window.location.origin + "/stats/" + data.short_code);
+    }
+  </script>
+</body>
+</html>

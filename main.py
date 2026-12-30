@@ -1,12 +1,13 @@
 import random
 import string
+from pathlib import Path
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Optional 
 from ratelimit import allow_request
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field, HttpUrl
 
 from cache import CACHE_TTL_SECONDS, get_cached_url, set_cached_url
@@ -60,7 +61,11 @@ def log_click(code: str, request: Request):
             ),
         )
 
+HOME_HTML = (Path(__file__).parent / "home.html").read_text(encoding="utf-8")
 
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return HOME_HTML 
 @app.post("/shorten")
 def shorten(req: ShortenRequest, request: Request):
     client_ip = request.client.host if request.client else "unknown"
