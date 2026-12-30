@@ -1,18 +1,21 @@
 import os
 
-import psycopg
+from psycopg_pool import ConnectionPool
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://postgres:postgres@localhost:5432/shortener",
 )
 
+pool = ConnectionPool(DATABASE_URL, min_size=2, max_size=10, open=False)
+
 
 def get_connection():
-    return psycopg.connect(DATABASE_URL)
+    return pool.connection()
 
 
 def init_db():
+    pool.open(wait=True, timeout=15)
     with get_connection() as conn:
         conn.execute(
             """
@@ -24,7 +27,6 @@ def init_db():
             )
             """
         )
-        # purani table me column na ho to add kar do
         conn.execute(
             "ALTER TABLE urls ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ"
         )
